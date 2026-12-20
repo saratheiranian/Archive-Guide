@@ -1,0 +1,61 @@
+groups:
+  - name: ai-archive
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} is not answering Prometheus scrapes"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is not answering; games and requests cannot be stored"
+
+      - alert: PipelineFailures
+        expr: increase(api_pipeline_failures_total[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Commands were completed with an error in the last 5 minutes"
+          description: "A worker dead-lettered a message or the API could not handle a result."
+
+      - alert: SlowCommands
+        expr: histogram_quantile(0.95, sum by (le) (rate(api_pipeline_seconds_bucket[5m]))) > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95% of commands take longer than 20 seconds"
+          description: "The frontend polls for 30 seconds; players may start seeing timeouts."
+
+      - alert: HighApiErrorRate
+        expr: >
+          sum(rate(api_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(api_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of API requests return a server error"
+
+      - alert: QueueBacklog
+        expr: rabbitmq_queue_messages_ready > 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.queue }} has more than 20 waiting messages"
+
+      - alert: LLMNotReady
+        expr: llm_model_ready == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The guide model is not loaded; players get fallback replies"

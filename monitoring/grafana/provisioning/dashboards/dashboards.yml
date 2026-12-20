@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: ai-archive
+    folder: AI Archive
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

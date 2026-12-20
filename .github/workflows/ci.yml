@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create configuration from the example file
+        run: cp .env.example .env
+
+      # The unit tests and coverage gate run inside the image builds.
+      # The system tests need a real Firebase project, so run them locally.
+      - name: Build images and run unit tests
+        run: docker compose build

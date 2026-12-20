@@ -1,0 +1,13 @@
+# Secrets: never commit these
+.env
+firebase_credentials.json
+*.pem
+*.key
+
+# Local data and caches
+data/
+__pycache__/
+.pytest_cache/
+.coverage
+.DS_Store
+*.zip
